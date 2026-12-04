@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-html
+  namespace: homelab
+data:
+  default.conf: |
+    server {
+      listen 80;
+      location / {
+        default_type text/html;
+        return 200 '<!DOCTYPE html><html><body style="font-family:sans-serif;background:#0f172a;color:#f8fafc;padding:40px;"><div style="max-width:600px;margin:auto;background:#1e293b;padding:30px;border-radius:12px;border:1px solid #334155;"><h1 style="color:#38bdf8;margin-top:0;">Kubernetes Homelab - Live Cluster</h1><p>Provisioned via <b>Terraform</b> &bull; Configured via <b>Ansible</b></p><div style="background:#0f172a;padding:15px;border-radius:8px;margin:20px 0;"><p><b>Handled by Pod:</b> <span style="color:#34d399;">$hostname</span></p><p><b>Container IP:</b> $server_addr</p><p><b>Client IP:</b> $remote_addr</p></div><p style="font-size:13px;color:#94a3b8;">Refresh this page to watch Kubernetes load-balance across your 3 replicas!</p></div></body></html>';
+      }
+    }

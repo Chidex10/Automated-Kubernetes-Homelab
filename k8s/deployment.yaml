@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-microservice
+  namespace: homelab
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: web-microservice
+  template:
+    metadata:
+      labels:
+        app: web-microservice
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:alpine
+        ports:
+        - containerPort: 80
+        volumeMounts:
+        - name: nginx-conf
+          mountPath: /etc/nginx/conf.d
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 80
+          initialDelaySeconds: 3
+          periodSeconds: 5
+        resources:
+          limits:
+            memory: "128Mi"
+            cpu: "250m"
+      volumes:
+      - name: nginx-conf
+        configMap:
+          name: web-html
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-service
+  namespace: homelab
+spec:
+  selector:
+    app: web-microservice
+  ports:
+  - port: 80
+    targetPort: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web-ingress
+  namespace: homelab
+spec:
+  ingressClassName: traefik
+  rules:
+  - http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: web-service
+            port:
+              number: 80

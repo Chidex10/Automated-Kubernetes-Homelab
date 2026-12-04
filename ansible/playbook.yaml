@@ -1,0 +1,19 @@
+---
+- name: Configure and Deploy Self-Healing Homelab Cluster
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  tasks:
+    - name: Ensure 'homelab' Kubernetes namespace exists
+      ansible.builtin.command: kubectl create namespace homelab
+      register: ns_result
+      failed_when: ns_result.rc != 0 and 'AlreadyExists' not in ns_result.stderr
+      changed_when: ns_result.rc == 0
+
+    - name: Apply Kubernetes ConfigMap, Deployment, Service, and Ingress
+      ansible.builtin.command: kubectl apply -f ../k8s/configmap.yaml -f ../k8s/deployment.yaml
+
+    - name: Wait for all 3 microservice replicas to become Ready
+      ansible.builtin.command: >
+        kubectl rollout status deployment/web-microservice -n homelab --timeout=120s
